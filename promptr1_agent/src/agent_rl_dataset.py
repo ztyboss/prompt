@@ -178,3 +178,65 @@ class ToolRLDataset(RLHFDataset):
         row_dict["index"] = index
 
         return row_dict
+
+
+class OperatorRLDataset(ToolRLDataset):
+    """Dataset for operator-based meta-learning.
+
+    This dataset formats prompts to instruct the model to select
+    and apply prompt operators before solving the question.
+    """
+
+    def _build_messages(self, example: dict):
+        """Build messages with operator selection instruction.
+
+        Args:
+            example: Dict with prompt_key containing question
+
+        Returns:
+            List of message dicts in chat format
+        """
+        # Extract question from prompt
+        prompt_data = example.pop(self.prompt_key)
+
+        # Handle different prompt formats
+        if isinstance(prompt_data, list):
+            # If already in chat format, extract question from last user message
+            question = None
+            for msg in reversed(prompt_data):
+                if msg.get("role") == "user":
+                    question = msg.get("content", "")
+                    break
+            if question is None:
+                question = str(prompt_data)
+        else:
+            question = str(prompt_data)
+
+        # Build operator selection prompt
+        system_prompt = """You are a meta-learning agent that learns to select the best prompt optimization strategies.
+
+Your task:
+1. Analyze the given question carefully
+2. Use the select_operators tool to choose appropriate prompt operators
+3. The tool will return a formatted prompt optimized for the question
+4. Use that formatted prompt to solve the question
+5. Provide your final answer
+
+Available prompt operators include:
+- zero_shot: Direct answering without examples
+- few_shot: Using examples to guide reasoning
+- chain_of_thought: Step-by-step reasoning
+- react: Thought-Action-Observation loop
+- self_ask: Breaking down into sub-questions
+- program_aided: Generating code to solve
+- plan_and_solve: Creating a plan then executing
+- meta_prompting: Reflecting on problem type and approach
+
+The select_operators tool will intelligently choose the best combination for you."""
+
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"Please select the best operators and solve this question:\n\n{question}"}
+        ]
+
+        return messages

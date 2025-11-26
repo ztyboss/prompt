@@ -1,0 +1,132 @@
+# E2E test configuration for operator selection
+# Small scale test with 10 training samples
+
+defaults:
+  - agent_trainer
+
+data:
+  # Use test data
+  train_files: data/operator_training/test_train.parquet
+  val_files: data/operator_training/test_val.parquet
+  prompt_key: prompt
+  reward_fn_key: data_source
+  max_prompt_length: 2048
+  max_response_length: 2048
+  max_response_length_single_turn: 1024
+  train_batch_size: 2  # Very small for testing (2 * n=4 = 8 total)
+  val_batch_size: 1
+  return_raw_input_ids: False
+  return_raw_chat: False
+  shuffle: True
+  filter_overlong_prompts: False
+  truncation: error
+
+  # Enable operator dataset mode
+  use_operator_dataset: True
+  use_default_tool_template: True
+  use_custom_system_prompt: False
+
+actor_rollout_ref:
+  model:
+    path: Qwen/Qwen2.5-1.5B-Instruct  # Small model
+    enable_gradient_checkpointing: True
+
+  actor:
+    strategy: fsdp
+    ppo_mini_batch_size: 4  # Small for test
+    ppo_micro_batch_size_per_gpu: null
+    use_dynamic_bsz: False
+    ppo_max_token_len_per_gpu: 4096
+    grad_clip: 1.0
+    clip_ratio: 0.2
+    clip_ratio_low: 0.2
+    clip_ratio_high: 0.2
+    loss_agg_mode: "token-mean"
+    entropy_coeff: 0.01
+    use_kl_loss: True
+    kl_loss_coef: 0.001
+    kl_loss_type: low_var_kl
+    ppo_epochs: 1
+    optim:
+      lr: 5e-6
+      weight_decay: 0.01
+
+  rollout:
+    name: vllm
+    mode: sync
+    temperature: 0.7
+    top_p: 0.95
+    n: 4  # GRPO: K=4 samples per question
+    response_length: ${data.max_response_length_single_turn}
+    gpu_memory_utilization: 0.6  # Lower for test
+    enable_prefix_caching: True
+
+critic:
+  model:
+    path: ${actor_rollout_ref.model.path}
+    enable_gradient_checkpointing: True
+  strategy: fsdp
+  optim:
+    lr: 1e-5
+    weight_decay: 0.01
+  ppo_mini_batch_size: ${actor_rollout_ref.actor.ppo_mini_batch_size}
+  use_torch_compile: False  # Disable for test
+
+algorithm:
+  gamma: 1.0
+  lam: 1.0
+  adv_estimator: grpo  # GRPO for K samples
+  norm_adv_by_std_in_grpo: True  # Normalize within group
+  use_kl_in_reward: True
+  kl_penalty: kl
+  kl_ctrl:
+    type: adaptive
+    kl_coef: 0.001
+    horizon: 10000
+    target_kl: 0.05
+  use_process_rewards: False
+
+reward_model:
+  enable: False
+  reward_manager: agent
+  launch_reward_fn_async: False
+
+custom_reward_function:
+  path: promptr1_agent/src/reward_score/operator_reward.py
+  name: compute_operator_reward
+  reward_kwargs: {}
+
+trainer:
+  balance_batch: True
+  total_epochs: 1  # Just 1 epoch for test
+  project_name: operator_e2e_test
+  experiment_name: test_run
+  logger: ['console']  # Only console, no wandb
+  log_val_generations: 3
+  nnodes: 1
+  n_gpus_per_node: 1  # Single GPU for test
+  save_freq: 999  # Don't save checkpoints
+  resume_mode: null
+  resume_from_path: null
+  val_before_train: False  # Skip initial validation
+  test_freq: 999  # Don't test during training
+  critic_warmup: 0
+  default_local_dir: /tmp/operator_test_ckpt
+  max_actor_ckpt_to_keep: 1
+  max_critic_ckpt_to_keep: 1
+
+tool:
+  max_turns: 3
+  use_batch_tool_calls: True
+  tools: ['select_operators']
+  env: operator
+  max_tool_response_length: 2048
+  val_kwargs:
+    max_turns: ${tool.max_turns}
+    use_batch_tool_calls: ${tool.use_batch_tool_calls}
+    tools: ${tool.tools}
+    env: ${tool.env}
+    max_tool_response_length: ${tool.max_tool_response_length}
+
+ray_init:
+  num_cpus: 4  # Limit CPUs for test

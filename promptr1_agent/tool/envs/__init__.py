@@ -5,5 +5,8 @@ def _default_env(name):
     elif name == "retool":
         from promptr1_agent.tool.envs.retool import ReToolEnv
         return ReToolEnv
+    elif name == "operator":
+        from promptr1_agent.tool.envs.operator_env import OperatorSelectionEnv
+        return OperatorSelectionEnv
     else:
         raise NotImplementedError(f"Tool environment {name} is not implemented")

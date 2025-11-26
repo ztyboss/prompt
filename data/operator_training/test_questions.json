@@ -1,0 +1,52 @@
+[
+  {
+    "question": "Janet's ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+    "answer": "18",
+    "type": "math"
+  },
+  {
+    "question": "A robe takes 2 bolts of blue fiber and half that much white fiber. How many bolts in total does it take?",
+    "answer": "3",
+    "type": "math"
+  },
+  {
+    "question": "What is the capital of France?",
+    "answer": "Paris",
+    "type": "factual"
+  },
+  {
+    "question": "If you have 5 apples and you give away 2 apples, how many apples do you have left?",
+    "answer": "3",
+    "type": "simple_math"
+  },
+  {
+    "question": "Write a Python function to check if a number is prime.",
+    "answer": "def is_prime(n): if n <= 1: return False; for i in range(2, int(n**0.5) + 1): if n % i == 0: return False; return True",
+    "type": "code"
+  },
+  {
+    "question": "Calculate the sum of all numbers from 1 to 100.",
+    "answer": "5050",
+    "type": "math"
+  },
+  {
+    "question": "Who wrote the novel 1984?",
+    "answer": "George Orwell",
+    "type": "factual"
+  },
+  {
+    "question": "If a train travels 60 miles per hour for 2.5 hours, how far does it travel?",
+    "answer": "150",
+    "type": "math"
+  },
+  {
+    "question": "Explain the concept of photosynthesis in one sentence.",
+    "answer": "Photosynthesis is the process by which plants use sunlight, water, and carbon dioxide to produce oxygen and energy in the form of sugar.",
+    "type": "explanation"
+  },
+  {
+    "question": "A store has 20 apples. If they sell 3/4 of them, how many apples are left?",
+    "answer": "5",
+    "type": "math"
+  }
+]

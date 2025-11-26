@@ -1,0 +1,17 @@
+[
+  {
+    "question": "What is 25 multiplied by 4?",
+    "answer": "100",
+    "type": "simple_math"
+  },
+  {
+    "question": "Who is the author of Harry Potter?",
+    "answer": "J.K. Rowling",
+    "type": "factual"
+  },
+  {
+    "question": "If a car drives 80 km/h for 3 hours, how far does it travel?",
+    "answer": "240",
+    "type": "math"
+  }
+]

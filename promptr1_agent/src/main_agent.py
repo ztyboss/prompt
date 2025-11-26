@@ -222,7 +222,10 @@ def create_rl_dataset(data_paths, data_config, tokenizer, processor, env=None):
     """
     from torch.utils.data import Dataset
 
-    from .agent_rl_dataset import ToolRLDataset
+    from .agent_rl_dataset import ToolRLDataset, OperatorRLDataset
+
+    # Check if operator mode is enabled
+    use_operator_dataset = data_config.get("use_operator_dataset", False)
 
     # if "custom_cls" in data_config and data_config.custom_cls.get("path", None) is not None:
     #     from verl.utils.import_utils import load_extern_type
@@ -231,7 +234,10 @@ def create_rl_dataset(data_paths, data_config, tokenizer, processor, env=None):
     #     if not issubclass(dataset_cls, Dataset):
     #         raise TypeError(f"The custom dataset class '{data_config.custom_cls.name}' from '{data_config.custom_cls.path}' must inherit from torch.utils.data.Dataset")
     # else:
-    dataset_cls = ToolRLDataset
+    if use_operator_dataset:
+        dataset_cls = OperatorRLDataset
+    else:
+        dataset_cls = ToolRLDataset
     print(f"Using dataset class: {dataset_cls.__name__}")
     #加载数据集
     dataset = dataset_cls(
@@ -241,7 +247,7 @@ def create_rl_dataset(data_paths, data_config, tokenizer, processor, env=None):
         config=data_config,
         env=env,
     )
-    
+
     return dataset
 
 
